@@ -1,12 +1,10 @@
 datadir="/var/lib/proxysql"
-web_interface_plugin="/var/lib/proxysql/Web_Interface_plugin.so"
 
 admin_variables=
 {
     # IMPORTANT. These are sample defaults and should be changed for your configuration.
     admin_credentials="admin:admin;radmin:radmin"
     pgsql_ifaces="0.0.0.0:6132"
-    admin-web_enabled="true"
 }
 
 pgsql_variables=
@@ -32,13 +30,13 @@ pgsql_variables=
 
 pgsql_servers =
 (
-    { hostgroup=10, hostname="primary", port=5432, max_connections=50, weight=100, comment="primary" }
+    { hostgroup=1, hostname="primary", port=5432, max_connections=50, weight=100, comment="primary" }
 )
 
 pgsql_users  =
 (
-    { username="appuser", password="appuser", default_hostgroup=10 },
-    { username="postgres", password="changeme", default_hostgroup=10 }
+    { username="appuser", password="appuser", default_hostgroup=1 },
+    { username="postgres", password="changeme", default_hostgroup=1 }
 )
 
 pgsql_query_rules =

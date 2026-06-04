@@ -22,7 +22,7 @@ services:
       - 15432:5432
     networks:
       pg-demo:
-        ipv4_address: 172.113.0.100
+        ipv4_address: 10.0.0.1
     command: >
       postgres
       -c wal_level=replica
@@ -33,6 +33,7 @@ services:
       -c max_connections=50
       -c shared_buffers=256MB
       -c work_mem=4MB
+      -c shared_preload_libraries='pg_stat_statements'
 
   replica1:
     image: postgres:17
@@ -53,7 +54,7 @@ services:
       - 25433:5432
     networks:
       pg-demo:
-        ipv4_address: 172.113.0.101
+        ipv4_address: 10.0.0.2
     command: |
       bash -c "
       rm -rf /var/lib/postgresql/data/*
@@ -64,7 +65,7 @@ services:
       done
       echo 'Backup done, starting replica...'
       chmod 0700 /var/lib/postgresql/data
-      postgres -c max_connections=50
+      postgres -c max_connections=50 -c shared_preload_libraries='pg_stat_statements'
       "
     depends_on:
       primary:
@@ -89,7 +90,7 @@ services:
       - 35433:5432
     networks:
       pg-demo:
-        ipv4_address: 172.113.0.102
+        ipv4_address: 10.0.0.3
     command: |
       bash -c "
       rm -rf /var/lib/postgresql/data/*
@@ -100,7 +101,7 @@ services:
       done
       echo 'Backup done, starting replica...'
       chmod 0700 /var/lib/postgresql/data
-      postgres -c max_connections=50
+      postgres -c max_connections=50 -c shared_preload_libraries='pg_stat_statements'
       "
     depends_on:
       primary:
@@ -127,7 +128,7 @@ services:
       - ./scripts/monitor-db-connections.sh:/usr/local/bin/monitor-db-connections.sh
     networks:
       pg-demo:
-        ipv4_address: 172.113.0.6
+        ipv4_address: 10.0.0.20
 
   sysbench2:
     build:
@@ -150,7 +151,7 @@ services:
       - ./scripts/monitor-db-connections.sh:/usr/local/bin/monitor-db-connections.sh
     networks:
       pg-demo:
-        ipv4_address: 172.113.0.16
+        ipv4_address: 10.0.0.21
 
   sysbench3:
     build:
@@ -173,7 +174,7 @@ services:
       - ./scripts/monitor-db-connections.sh:/usr/local/bin/monitor-db-connections.sh
     networks:
       pg-demo:
-        ipv4_address: 172.113.0.26
+        ipv4_address: 10.0.0.22
 
   proxysql:
     build:
@@ -181,7 +182,7 @@ services:
       dockerfile: Dockerfile.proxysql
     container_name: proxysql
     depends_on:
-      primary:
+      replica1:
         condition: service_healthy
     environment:
       DB_USER:   ${DB_USER}
@@ -200,7 +201,7 @@ services:
       - proxysql-data:/var/lib/proxysql
     networks:
       pg-demo:
-        ipv4_address: 172.113.0.222
+        ipv4_address: 10.0.0.222
 
 volumes:
   primary-data:
@@ -216,4 +217,5 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.113.0.0/16
+        - subnet: 10.0.0.0/16
+          gateway: 10.0.0.254

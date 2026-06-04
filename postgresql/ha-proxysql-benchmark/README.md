@@ -14,15 +14,15 @@ This tutorial will launch a three PostgreSQL servers (one primary with two repli
 running [sysbench](https://github.com/akopytov/sysbench), an open-source, multi-threaded, and modular benchmarking tool used to evaluate system performance, and a Proxy running [proxysql](https://proxysql.com), an open-source, transparent database proxy.
 
 ### Container Topology
-For this setup we will use the `172.113.0/24` network with:
+For this setup we will use the `10.0.0.0/16` network with:
 - Databases
-  - Primary    `.100`
-  - Replica 1  `.101`
-  - Replica 2  `.102`
+  - Primary    `.1`
+  - Replica 1  `.2`
+  - Replica 2  `.3`
 - Application
-  - Server 1   `.6`
-  - Server 2   `.16`
-  - Server 3   `.26`
+  - Server 1   `.20`
+  - Server 2   `.21`
+  - Server 3   `.22`
 - Proxy
   - ProxySQL   `.222`
 
