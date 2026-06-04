@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+
 -- WAL Replication
 CREATE USER repluser WITH replication encrypted password 'replpass';
 SELECT pg_create_physical_replication_slot('replication_slot_1');

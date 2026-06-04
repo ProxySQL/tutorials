@@ -2,11 +2,17 @@
 
 . .envrc
 
+if [ -n "${REBUILD:-}" ]; then
+  BUILD_ARGS="--no-cache"
+  COMPOSE_ARGS="--force-recreate"
+  echo "Hard rebuild with ${BUILD_ARGS} and compose with ${COMPOSE_ARGS}"
+fi
+
 echo "Building docker container"
-docker compose build # --no-cache
+docker compose build ${BUILD_ARGS}
 
 echo "Launching docker container(s)"
-docker compose up -d # --force-recreate
+docker compose up -d ${COMPOSE_ARGS}
 
 echo "Verifying docker processes"
 sleep 5
